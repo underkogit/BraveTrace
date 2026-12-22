@@ -1,5 +1,6 @@
 #include "paths.h"
 #include <shlobj.h>
+#include <shellapi.h>
 #include <cstdio>
 
 static const wchar_t* sessionEnvName = L"BRAVETRACE_SESSION_DIR";
@@ -77,6 +78,23 @@ bool initialize_session_directory() {
 }
 
 std::wstring session_directory() {
+    int argumentCount = 0;
+    LPWSTR* arguments = CommandLineToArgvW(GetCommandLineW(), &argumentCount);
+    if (arguments) {
+        const std::wstring prefix = L"--log-net-log=";
+        for (int i = 0; i < argumentCount; ++i) {
+            std::wstring argument = arguments[i];
+            if (argument.compare(0, prefix.size(), prefix) != 0) continue;
+            std::wstring netlogPath = argument.substr(prefix.size());
+            size_t slash = netlogPath.find_last_of(L"\\/");
+            if (slash != std::wstring::npos && slash > 0) {
+                std::wstring result = netlogPath.substr(0, slash);
+                LocalFree(arguments);
+                return result;
+            }
+        }
+        LocalFree(arguments);
+    }
     wchar_t value[pathBufferSize];
     DWORD length = GetEnvironmentVariableW(sessionEnvName, value, pathBufferSize);
     if (length > 0 && length < pathBufferSize) return std::wstring(value, length);

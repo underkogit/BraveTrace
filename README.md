@@ -94,7 +94,7 @@ When the variable is not set, BraveTrace checks the standard installation locati
 
 Brave uses Chromium's own network stack rather than WinHTTP/WinINet. With `--log-net-log`, Chromium writes network-stack events to `netlog.json`.
 
-After `hook4.dll` is injected, the `watch_netlog` thread reads `netlog.json` and writes captured HTTP requests to `data_log.log`. The loader passes the session folder to the child process through the `BRAVETRACE_SESSION_DIR` environment variable.
+After `hook4.dll` is injected, the `watch_netlog` thread reads `netlog.json` and writes captured HTTP requests to `data_log.log`. Brave may relaunch itself without elevation during startup and lose the loader's environment, so the DLL takes the session folder from the `--log-net-log` argument in its own process command line. `BRAVETRACE_SESSION_DIR` is used as an additional fallback.
 
 ## Limitations
 
@@ -125,6 +125,7 @@ Check `loader_log.log` in the session folder first, then `data_log.log`.
 | `Brave did not close in time, terminating` | Brave did not close within 5 seconds and was terminated. Unsaved data may be lost. |
 | `netlog watcher waiting` in `data_log.log` | `netlog.json` has not appeared. Make sure Brave was started by the loader. |
 | No HTTP requests appear even though `netlog watcher started` is present | Open or reload a page after DLL injection. Check that `netlog.json` grows while Brave is running. |
+| `You are using an unsupported command-line flag: --log-net-log=...` | This is Chromium's standard warning for this diagnostic switch. The NetLog is still written and logging continues. |
 | The build fails with `Permission denied` for `hook4.dll` | Close Brave and run `cmd /c build.bat` again. |
 
 ## Project layout
