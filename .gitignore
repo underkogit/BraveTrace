@@ -1,0 +1,7 @@
+/build/
+/hook4.dll
+/loader.exe
+*.log
+netlog.json
+Thumbs.db
+.DS_Store
